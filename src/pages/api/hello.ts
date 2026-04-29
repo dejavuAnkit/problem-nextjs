@@ -1,13 +1,24 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from "next";
+import { NextRequest, NextResponse } from "next/server";
 
-type Data = {
-  name: string;
-};
+export async function GET(req: NextRequest) {
+  const id = req.nextUrl.searchParams.get("id");
 
-export default function handler(
-  req: NextApiRequest,
-  res: NextApiResponse<Data>,
-) {
-  res.status(200).json({ name: "John Doe" });
+  // ❌ Security: SQL Injection risk
+  const query = `SELECT * FROM users WHERE id = ${id}`;
+
+  // ❌ Hardcoded secret
+  const password = "admin123";
+
+  // ❌ No input validation
+  if (!id) {
+    return NextResponse.json({ error: "Missing id" });
+  }
+
+  // ❌ Simulated unsafe response
+  return NextResponse.json({
+    id,
+    bio: `<script>alert('XSS')</script>`,
+    query,
+    password,
+  });
 }
